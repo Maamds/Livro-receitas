@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#3b82f6">
+  <meta name="description" content="TaskFlow - Gerenciador de Tarefas com Dashboard e Bloco de Notas">
+  <title>TaskFlow</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="app-header">
+  <div class="app-logo">
+    <span class="logo-icon">⚡</span>
+    <span class="logo-text">TaskFlow</span>
+  </div>
+
+  <nav class="main-nav">
+    <button class="nav-btn active" data-view="board">📋 Quadro</button>
+    <button class="nav-btn" data-view="eisenhower">🎯 Matriz</button>
+    <button class="nav-btn" data-view="dashboard">📊 Dashboard</button>
+    <button class="nav-btn" data-view="notes">📝 Notas</button>
+  </nav>
+
+  <div class="header-actions">
+    <button class="btn btn-outline btn-sm" id="btn-print" title="Imprimir tarefas">
+      <span>🖨️</span><span class="btn-text">Imprimir</span>
+    </button>
+    <button class="btn btn-outline btn-sm" id="btn-qr" title="Acessar pelo celular">
+      <span>📱</span><span class="btn-text">Celular</span>
+    </button>
+    <button class="btn btn-outline btn-sm" id="btn-team" title="Gerenciar equipe">
+      <span>👥</span><span class="btn-text">Equipe</span>
+    </button>
+    <button class="btn-icon" id="btn-theme" title="Alternar tema">🌙</button>
+  </div>
+</header>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="app-main">
+
+  <!-- ====== VIEW: BOARD (Kanban) ====== -->
+  <div id="view-board" class="view active">
+    <div class="view-toolbar">
+      <button class="btn btn-primary btn-new-task">＋ Nova Tarefa</button>
+      <div class="filters">
+        <input class="filter-input" id="filter-search" type="search" placeholder="🔍 Buscar...">
+        <select class="filter-select" id="filter-priority">
+          <option value="all">Todas as prioridades</option>
+          <option value="high">🔴 Alta</option>
+          <option value="medium">🟡 Média</option>
+          <option value="low">🟢 Baixa</option>
+        </select>
+        <select class="filter-select" id="filter-member">
+          <option value="all">Todos os responsáveis</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="kanban-board">
+      <div class="kanban-column" data-status="todo">
+        <div class="column-header">
+          <div class="column-title">
+            <span class="column-dot"></span>
+            A Fazer
+          </div>
+          <span class="task-count" id="count-todo">0</span>
+        </div>
+        <div class="task-list" id="list-todo"></div>
+      </div>
+
+      <div class="kanban-column" data-status="inprogress">
+        <div class="column-header">
+          <div class="column-title">
+            <span class="column-dot"></span>
+            Em Andamento
+          </div>
+          <span class="task-count" id="count-inprogress">0</span>
+        </div>
+        <div class="task-list" id="list-inprogress"></div>
+      </div>
+
+      <div class="kanban-column" data-status="done">
+        <div class="column-header">
+          <div class="column-title">
+            <span class="column-dot"></span>
+            Concluído
+          </div>
+          <span class="task-count" id="count-done">0</span>
+        </div>
+        <div class="task-list" id="list-done"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== VIEW: EISENHOWER MATRIX ====== -->
+  <div id="view-eisenhower" class="view">
+    <div class="view-toolbar">
+      <button class="btn btn-primary btn-new-task">＋ Nova Tarefa</button>
+      <p class="toolbar-hint">Tarefas com Método Eisenhower são organizadas automaticamente nos quadrantes</p>
+    </div>
+
+    <div class="eisenhower-wrapper">
+      <div class="eisenhower-y-label">
+        <span>URGENTE</span>
+      </div>
+      <div class="eisenhower-main">
+        <div class="eisenhower-x-labels">
+          <span>IMPORTANTE</span>
+          <span>NÃO IMPORTANTE</span>
+        </div>
+        <div class="eisenhower-grid">
+          <div class="quadrant quadrant-q1" id="quadrant-q1">
+            <div class="quadrant-header">
+              <div class="quadrant-badge q1">Q1</div>
+              <div>
+                <div class="quadrant-title q1">🔴 Faça Agora</div>
+                <div class="quadrant-subtitle">Urgente + Importante</div>
+              </div>
+            </div>
+            <div class="quadrant-tasks" id="qtasks-q1"></div>
+          </div>
+
+          <div class="quadrant quadrant-q3" id="quadrant-q3">
+            <div class="quadrant-header">
+              <div class="quadrant-badge q3">Q3</div>
+              <div>
+                <div class="quadrant-title q3">🟡 Delegue</div>
+                <div class="quadrant-subtitle">Urgente + Não Importante</div>
+              </div>
+            </div>
+            <div class="quadrant-tasks" id="qtasks-q3"></div>
+          </div>
+
+          <div class="quadrant quadrant-q2" id="quadrant-q2">
+            <div class="quadrant-header">
+              <div class="quadrant-badge q2">Q2</div>
+              <div>
+                <div class="quadrant-title q2">🔵 Agende</div>
+                <div class="quadrant-subtitle">Não Urgente + Importante</div>
+              </div>
+            </div>
+            <div class="quadrant-tasks" id="qtasks-q2"></div>
+          </div>
+
+          <div class="quadrant quadrant-q4" id="quadrant-q4">
+            <div class="quadrant-header">
+              <div class="quadrant-badge q4">Q4</div>
+              <div>
+                <div class="quadrant-title q4">⚫ Elimine</div>
+                <div class="quadrant-subtitle">Não Urgente + Não Importante</div>
+              </div>
+            </div>
+            <div class="quadrant-tasks" id="qtasks-q4"></div>
+          </div>
+        </div>
+      </div>
+      <div class="eisenhower-y-label bottom">
+        <span>NÃO URGENTE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== VIEW: DASHBOARD ====== -->
+  <div id="view-dashboard" class="view">
+    <div class="stats-grid">
+      <div class="stat-tile">
+        <div class="stat-label">Total de Tarefas</div>
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="background:#3b82f6;width:100%"></div></div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Concluídas</div>
+        <div class="stat-value done-value" id="stat-done">0</div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="bar-done" style="background:#22c55e;width:0%"></div></div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Em Andamento</div>
+        <div class="stat-value inprogress-value" id="stat-inprogress">0</div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="bar-inprogress" style="background:#f59e0b;width:0%"></div></div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Atrasadas</div>
+        <div class="stat-value overdue-value" id="stat-overdue">0</div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="bar-overdue" style="background:#ef4444;width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Por Status</div>
+        <div class="chart-container"><canvas id="chart-status"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Por Prioridade</div>
+        <div class="chart-container"><canvas id="chart-priority"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Por Responsável</div>
+        <div class="chart-container"><canvas id="chart-members"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Evolução (14 dias)</div>
+        <div class="chart-container"><canvas id="chart-timeline"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== VIEW: NOTES ====== -->
+  <div id="view-notes" class="view">
+    <div class="notes-layout">
+      <aside class="notes-sidebar">
+        <div class="notes-sidebar-header">
+          <span class="notes-sidebar-title">📝 Minhas Notas</span>
+          <button class="btn btn-primary btn-sm" id="btn-new-note">＋ Nova</button>
+        </div>
+        <div class="notes-list" id="notes-list"></div>
+      </aside>
+
+      <div class="notes-editor">
+        <div class="notes-editor-header">
+          <input type="text" class="note-title-input" id="note-title-input" placeholder="Título da nota...">
+          <button class="btn btn-secondary btn-sm" id="btn-save-note">💾 Salvar</button>
+          <button class="btn-icon" id="btn-delete-note" title="Excluir nota">🗑️</button>
+        </div>
+        <textarea class="notes-textarea" id="notes-textarea" placeholder="Escreva suas notas aqui...&#10;&#10;Suporte a texto livre. Auto-salvo após 1 segundo."></textarea>
+        <div class="notes-footer">
+          <span id="notes-saved-indicator" class="saved-indicator">✓ Salvo</span>
+          <span id="notes-char-count" class="char-count">0 caracteres</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ===== MODAL: TASK ===== -->
+<div class="modal-overlay" id="modal-task">
+  <div class="modal-content modal-lg">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-task-title">Nova Tarefa</h2>
+      <button class="modal-close" data-close-modal>✕</button>
+    </div>
+
+    <form id="form-task">
+      <input type="hidden" name="task-method" id="task-method-input" value="manual">
+
+      <div class="form-group">
+        <label for="inp-title">Título *</label>
+        <input type="text" class="form-input" id="inp-title" name="task-title" placeholder="Descrição breve da tarefa" required>
+      </div>
+
+      <div class="form-group">
+        <label for="inp-description">Descrição</label>
+        <textarea class="form-textarea" id="inp-description" name="task-description" placeholder="Detalhes, contexto, critérios de aceite..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inp-status">Status</label>
+          <select class="form-select" id="inp-status" name="task-status">
+            <option value="todo">📋 A Fazer</option>
+            <option value="inprogress">⚙️ Em Andamento</option>
+            <option value="done">✅ Concluído</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="inp-priority">Prioridade</label>
+          <select class="form-select" id="inp-priority" name="task-priority">
+            <option value="high">🔴 Alta</option>
+            <option value="medium" selected>🟡 Média</option>
+            <option value="low">🟢 Baixa</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Priority Method Section -->
+      <div class="form-group">
+        <label>Método de Priorização</label>
+        <div class="method-tabs">
+          <button type="button" class="method-tab active" data-method="manual">Manual</button>
+          <button type="button" class="method-tab" data-method="eisenhower">🎯 Eisenhower</button>
+          <button type="button" class="method-tab" data-method="moscow">📌 MoSCoW</button>
+        </div>
+
+        <div class="method-panel active" id="panel-manual">
+          <p class="method-hint">Prioridade definida manualmente pelo campo acima.</p>
+        </div>
+
+        <div class="method-panel" id="panel-eisenhower">
+          <div class="eisenhower-toggles">
+            <label class="toggle-card" id="toggle-urgent">
+              <input type="checkbox" name="task-urgent" id="inp-urgent">
+              <span class="toggle-icon">⚡</span>
+              <div>
+                <div class="toggle-label">Urgente</div>
+                <div class="toggle-desc">Precisa de ação imediata</div>
+              </div>
+            </label>
+            <label class="toggle-card" id="toggle-important">
+              <input type="checkbox" name="task-important" id="inp-important">
+              <span class="toggle-icon">⭐</span>
+              <div>
+                <div class="toggle-label">Importante</div>
+                <div class="toggle-desc">Impacto significativo no objetivo</div>
+              </div>
+            </label>
+          </div>
+          <div class="eisenhower-result" id="eisenhower-result">⚫ Q4: Elimine — Não urgente, não importante</div>
+        </div>
+
+        <div class="method-panel" id="panel-moscow">
+          <select class="form-select" name="task-moscow" id="inp-moscow">
+            <option value="must">🔴 Must Have — Deve ter (essencial)</option>
+            <option value="should">🟡 Should Have — Deveria ter (importante)</option>
+            <option value="could">🔵 Could Have — Poderia ter (desejável)</option>
+            <option value="wont">⚫ Won't Have — Não terá agora (postergado)</option>
+          </select>
+          <div class="method-hint mt-2">Classificação de requisitos por prioridade de negócio.</div>
+        </div>
+      </div>
+
+      <!-- Responsible -->
+      <div class="form-group">
+        <label>Responsáveis</label>
+        <div id="member-selector"></div>
+      </div>
+
+      <!-- Dates -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inp-due-date">Data de Vencimento</label>
+          <input type="date" class="form-input" id="inp-due-date" name="task-due-date">
+        </div>
+        <div class="form-group">
+          <label>Cadastrado em</label>
+          <div class="form-static" id="created-at-display">—</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="inp-tags">Tags</label>
+        <input type="text" class="form-input" id="inp-tags" name="task-tags" placeholder="Ex: frontend, urgente, cliente (separadas por vírgula)">
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
+        <button type="submit" class="btn btn-primary">💾 Salvar Tarefa</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== MODAL: TEAM ===== -->
+<div class="modal-overlay" id="modal-team">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">👥 Gerenciar Equipe</h2>
+      <button class="modal-close" data-close-modal>✕</button>
+    </div>
+
+    <div class="team-list" id="team-list"></div>
+
+    <div class="form-divider">Adicionar Membro</div>
+    <form id="form-add-member">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="new-member-name">Nome *</label>
+          <input type="text" class="form-input" id="new-member-name" placeholder="Nome completo" required>
+        </div>
+        <div class="form-group">
+          <label for="new-member-role">Função</label>
+          <input type="text" class="form-input" id="new-member-role" placeholder="Ex: Desenvolvedor, Designer...">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">＋ Adicionar Membro</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== MODAL: QR CODE ===== -->
+<div class="modal-overlay" id="modal-qr">
+  <div class="modal-content modal-sm">
+    <div class="modal-header">
+      <h2 class="modal-title">📱 Acesso pelo Celular</h2>
+      <button class="modal-close" data-close-modal>✕</button>
+    </div>
+    <div class="qr-container">
+      <p class="qr-hint">Escaneie o QR Code com seu celular para acessar o aplicativo:</p>
+      <div id="qr-canvas-container" class="qr-canvas"></div>
+      <div class="qr-url" id="qr-url-display"></div>
+      <button class="btn btn-secondary btn-sm" id="btn-copy-url">📋 Copiar URL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ===== SCRIPTS ===== -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
